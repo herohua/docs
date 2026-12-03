@@ -13,6 +13,8 @@ Browse LangChain Python integrations for [Microsoft Foundry](https://learn.micro
 
     For direct [Azure OpenAI v1 API](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/api-version-lifecycle?tabs=python) model access, code that switches between OpenAI and Azure, traditional Azure OpenAI API versions, completion LLMs, or a smaller dependency surface, use the `langchain-openai` package.
 
+    If you use a coding agent, the [Microsoft Foundry Skill](https://aka.ms/foundry-skill) can guide it through setting up a Foundry project, deploying models, and hosting LangGraph agents.
+
 </Tip>
 
 ## Explore integrations
@@ -139,6 +141,13 @@ Hosted agents can call Foundry models and Toolbox tools with a dedicated Microso
 </Columns>
 
 #### Host a LangGraph agent
+
+<Prompt
+    description="Prepare and test a LangGraph agent for Microsoft Foundry hosting."
+    actions={["copy"]}
+>
+Use the Microsoft Foundry Skill to find the compiled LangGraph graph in this repository and configure it for Foundry hosting with `langchain-azure-ai[hosting]`. Start the Responses endpoint locally, send a test request to `/responses`, and summarize the result.
+</Prompt>
 
 Run an existing compiled LangGraph graph locally with `langchain-azure-ai[hosting]`. From your configured project directory, point `langgraph.json` at the exported graph. Set the Foundry project endpoint and model deployment name, then start the Responses endpoint:
 
