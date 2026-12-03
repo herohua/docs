@@ -16,7 +16,7 @@ For agent hosting, use [Microsoft Foundry hosted agents](#microsoft-foundry-host
 <Tip>
     **Use Foundry with a coding agent**
 
-    The [Microsoft Foundry Skill](https://aka.ms/foundry-skill) gives coding agents guidance for Foundry workflows. Use it to set up a Foundry project, deploy models, or prepare a LangGraph app for hosting.
+    If you use a coding agent, the [Microsoft Foundry Skill](https://aka.ms/foundry-skill) can guide it through setting up a Foundry project, deploying models, and hosting LangGraph agents.
 </Tip>
 
 ## Choose a package
@@ -516,10 +516,10 @@ Before you begin, you need an Azure subscription, a Foundry project, a deployed 
 - **New or migrated agents:** Use the [LangGraph hosting guide](https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/langchain-hosted-agents) and the [Foundry LangGraph samples](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/python/hosted-agents/langgraph) for prerequisites, local runs, and deployment.
 
 <Prompt
-    description="Prepare a LangGraph app for Microsoft Foundry hosting."
+    description="Prepare and test a LangGraph agent for Microsoft Foundry hosting."
     actions={["copy"]}
 >
-Use the Microsoft Foundry Skill to find the compiled LangGraph graph in this repository. Configure it for Foundry hosting with `langchain-azure-ai[hosting]` and show how to test it locally.
+Use the Microsoft Foundry Skill to find the compiled LangGraph graph in this repository and configure it for Foundry hosting with `langchain-azure-ai[hosting]`. Start the Responses endpoint locally, send a test request to `/responses`, and summarize the result.
 </Prompt>
 
 Choose a hosting protocol based on how clients interact with the agent:
