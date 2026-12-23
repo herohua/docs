@@ -8,12 +8,18 @@ import LLMGatewayBetaNote from '/snippets/python/langsmith/llm-gateway-beta-note
 
 <LLMGatewayBetaNote />
 
-The LLM Gateway records every request it routes, so you can monitor what your agents spend and how the gateway's traffic behaves over time. In the LLM Gateway, two tabs cover this:
+The LLM Gateway records every request it routes, so you can monitor what your agents spend and how the gateway's traffic behaves over time. In the LLM Gateway, three tabs cover this:
 
 - **Usage**: See how much LLM cost a [workspace](/langsmith/administration-overview#workspaces) has accrued through the gateway, and drill down into the users, keys, models, and other dimensions behind it.
 - **Monitoring**: View and edit a dashboard of charts on gateway metrics like request volume, latency, error rate, cost, and tokens.
+- **Alerts**: Get notified when gateway traffic crosses a threshold you set, such as an error spike or a cost increase.
 
-Both tabs require the `runs:read-stats` and `projects:read` [permissions](/langsmith/rbac) in the workspace, and a Plus or Enterprise [plan](/langsmith/pricing-plans). The **Monitoring** tab also requires `charts:read`.
+All three tabs require:
+
+- The `runs:read-stats` and `projects:read` [permissions](/langsmith/rbac) in the workspace.
+- A Plus or Enterprise [plan](/langsmith/pricing-plans).
+
+In addition, the **Monitoring** tab requires `charts:read`. The **Alerts** tab requires `runs:read` on the `gateway` project.
 
 ## Track LLM spend
 
@@ -27,8 +33,8 @@ The **Usage** tab shows how much LLM cost a workspace has accrued through the ga
 
 Within the Usage tab, select **Breakdown by** to group spend by one of the following dimensions:
 
-- **User Group**: Attributes spend to the [user groups](/langsmith/user-groups) of the user associated with the personal access token that invoked the gateway. A user in several groups counts toward each of them, so user group totals can add up to more than total spend.
-- **User**: Attributes spend to the user associated with the personal access token that invoked the gateway. Requests made with a workspace or organization-scoped service key appear as **Unaffiliated with any user**.
+- **User Group**: Attributes spend to the [user groups](/langsmith/user-groups) of the user associated with the [personal access token](/langsmith/llm-gateway-authentication#choose-a-key-type) that invoked the gateway. A user in several groups counts toward each of them, so user group totals can add up to more than total spend.
+- **User**: Attributes spend to the user associated with the personal access token that invoked the gateway. Requests made with a [service key](/langsmith/llm-gateway-authentication#choose-a-key-type) appear as **Unaffiliated with any user**.
 - **API key**: Attributes spend to the LangSmith API key that invoked the gateway.
 - **Model**: Attributes spend to the model used for the request.
 - **Model Provider**: Attributes spend to the provider that served the request, such as OpenAI or Anthropic.
@@ -76,7 +82,7 @@ In the detailed view for a user, an API key, or a custom header value, click **V
 
 A chargeback bills LLM costs back to the customer, tenant, or cost center that incurred them. Because every request routes through the gateway, the **Usage** tab can split spend along the same lines you bill against. Choose the dimension that matches who you charge:
 
-- **Cost Centers, such as departments, internal groups, or products**: Give each group its own [service key](/langsmith/llm-gateway-authentication#choose-a-key-type), then break down by **API key**. Alternatively, have each group's applications send a header such as `X-Gateway-Cost-Center`, then break down by **Custom Dimension**. If your cost centers match your [user groups](/langsmith/user-groups) and each user belongs to only one group, break down by **User Group**.
+- **Cost centers, such as departments, internal groups, or products**: Give each group its own service key, then break down by **API key**. Alternatively, have each group's applications send a header such as `X-Gateway-Cost-Center`, then break down by **Custom Dimension**. If your cost centers match your [user groups](/langsmith/user-groups) and each user belongs to only one group, break down by **User Group**.
 - **End customers of your application**: Have your backend send a header such as `X-Gateway-Customer-Id` on each request it makes for a customer, then break down by **Custom Dimension**. To also cap each customer's spend, see [Cap spend per end customer](/langsmith/llm-gateway-header-policies#cap-spend-per-end-customer).
 - **Individual users**: Have each user call the gateway with their own personal access token, then break down by **User**.
 - **Custom dimensions**: To bill against any other attribute, such as environment, have your applications send its value in an `X-Gateway-*` header, then break down by **Custom Dimension**.
@@ -99,6 +105,20 @@ To add a chart, which requires the `charts:create` permission:
 1. Click **Create**.
 
 To add notes between charts, click or drag **+ Text** instead. To reorder charts or set the dashboard's time range, see [Arrange your dashboard](/langsmith/dashboards#arrange-your-dashboard).
+
+## Alert on gateway traffic
+
+The **Alerts** tab in the LLM Gateway holds [alerts](/langsmith/alerts) on the workspace's `gateway` tracing project, so you can hear about error spikes, slow responses, or rising cost across all gateway traffic. If you lack `runs:read` on the `gateway` project, the tab shows **Gateway alerts are unavailable**.
+
+The gateway project exists only after the gateway traces its first request. Until then, the tab shows **No Gateway traffic yet**.
+
+To create a gateway alert:
+
+1. In the LLM Gateway, select the **Alerts** tab.
+1. Click **+ Alert**. The alert builder opens already targeting the `gateway` project.
+1. Choose a metric: **Run Count**, **Cost**, **Errors**, or **Latency**. **Feedback Score** is not available because gateway runs do not receive feedback. A request that fails counts as an errored run.
+1. Define the condition and notification channel. These work the same as for any other alert. For each option, see [Step 3: Define alert conditions](/langsmith/alerts#step-3-define-alert-conditions) and [Step 4: Configure notification channel](/langsmith/alerts#step-4-configure-notification-channel).
+1. Click **Create Alert**.
 
 ## See also
 

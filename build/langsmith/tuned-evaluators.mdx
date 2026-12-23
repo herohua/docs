@@ -1,12 +1,11 @@
 ---
 title: Set up LangChain Tuned Evaluators
 sidebarTitle: Tuned Evaluators
-tag: Beta
 description: Use specialized LangChain-managed judges to attach quality feedback to traces.
 ---
 
 <Note>
-LangChain Tuned Evaluators are in **[beta](/langsmith/release-stages)**. Their interface and behavior may change before general availability.
+LangChain Tuned Evaluators are available only in the US region of LangSmith Cloud. They are not available in BYOC or self-hosted deployments.
 </Note>
 
 LangChain Tuned Evaluators attach feedback to your traces. Each evaluator uses a specialized judge trained for a specific evaluation task. LangChain writes, tests, versions, and maintains the prompt and judge model so that you can focus on using the feedback to find and fix problems in your agent.
@@ -86,7 +85,7 @@ Disabling the feature pauses attached LangChain Tuned Evaluators. LangSmith pres
 
 Availability and pricing vary by LangChain Tuned Evaluator. LangSmith charges LSUs only for an evaluation run that attaches feedback. Skipped and failed evaluation attempts that do not attach feedback are not billed.
 
-Like other online evaluators, LangChain Tuned Evaluators upgrade evaluated traces to extended retention. This can increase trace storage charges. The [workspace retention restriction](/langsmith/data-purging-compliance#disable-extended-trace-retention) blocks new upgrades without stopping evaluations. For current rates, see [LangSmith pricing](/langsmith/pricing-plans). For details about retention upgrades and trace charges, see [data retention auto-upgrades](/langsmith/usage-and-billing#data-retention-auto-upgrades).
+Like other online evaluators, LangChain Tuned Evaluators upgrade evaluated traces to extended retention. This can increase trace storage charges. An [organization or workspace retention restriction](/langsmith/data-purging-compliance#disable-extended-trace-retention) blocks new upgrades without stopping evaluations. For current rates, see [LangSmith pricing](/langsmith/pricing-plans). For details about retention upgrades and trace charges, see [data retention auto-upgrades](/langsmith/usage-and-billing#data-retention-auto-upgrades).
 
 ## Troubleshoot LangChain Tuned Evaluators
 

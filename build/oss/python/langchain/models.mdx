@@ -44,7 +44,7 @@ The same model interface works in both contexts, which gives you the flexibility
 
 ### Initialize a model
 
-The easiest way to get started with a standalone model in LangChain is to use [`init_chat_model`](https://reference.langchain.com/python/langchain/chat_models/base/init_chat_model) to initialize one from a chat model provider of your choice (examples below):
+Use [`init_chat_model`](https://reference.langchain.com/python/langchain/chat_models/base/init_chat_model) to initialize a standalone chat model from a provider that the factory supports:
 
 <ChatModelTabsPy />
 ```python
@@ -815,10 +815,6 @@ LangChain detects refusals from OpenAI, Anthropic, and Gemini models. For agents
 
 ### Model profiles
 
-<Info>
-    Model profiles require `langchain>=1.1`.
-</Info>
-
 LangChain chat models can expose a dictionary of supported features and capabilities through a `profile` attribute:
 
 ```python
@@ -1105,6 +1101,7 @@ Each type carries an `is_retryable` attribute that [retry middleware](/oss/pytho
 - [`ModelConnectionError`](https://reference.langchain.com/python/langchain-core/exceptions/ModelConnectionError) — provider cannot be reached (retryable)
 - [`ModelTimeoutError`](https://reference.langchain.com/python/langchain-core/exceptions/ModelTimeoutError) — request times out (retryable)
 - [`ContextOverflowError`](https://reference.langchain.com/python/langchain-core/exceptions/ContextOverflowError) — input exceeds the model context limit (not retryable)
+- [`IncompleteStreamError`](https://reference.langchain.com/python/langchain-core/exceptions/IncompleteStreamError) — a streamed response ends without a finish reason, so it may be cut off (retryable). See [Incomplete streams](/oss/python/langchain/messages#incomplete-streams).
 </Accordion>
 
 
@@ -1149,6 +1146,8 @@ You can configure a custom base URL for providers that implement the OpenAI Chat
     For OpenRouter and LiteLLM, prefer the dedicated integrations:
     - [OpenRouter via `ChatOpenRouter`](/oss/python/integrations/chat/openrouter) (`langchain-openrouter`)
     - [LiteLLM via `ChatLiteLLM` / `ChatLiteLLMRouter`](/oss/python/integrations/chat) (`langchain-litellm`)
+
+    Vercel AI Gateway has no dedicated integration. To connect through `ChatOpenAI`, see [Vercel AI Gateway](/oss/python/integrations/chat/vercel-ai-gateway).
 </Warning>
 
 <Accordion title="Custom base URL" icon="link">

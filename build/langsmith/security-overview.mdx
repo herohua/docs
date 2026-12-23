@@ -6,7 +6,11 @@ description: Review LangSmith compliance certifications, deployment models, and 
 
 LangSmith is the platform for testing, deploying, monitoring, and improving your agents. Securing your agents covers who can reach your organization, what happens to their traces, and which models and tools they can use. LangChain backs the platform with a SOC 2 Type II attestation and ISO/IEC 27001 and 42001 certifications.
 
-LangChain and your organization share responsibility for securing LangSmith. The [shared responsibility model](/langsmith/shared-responsibility-model) sets out who owns each duty, and the [BYOC shared responsibility model](/langsmith/byoc-shared-responsibility) does the same for Bring Your Own Cloud. For a reviewer's account of where LangSmith data lives and who can reach it, start with the LangSmith Security Overview in the [LangChain Trust Center](https://trust.langchain.com/resources).
+LangChain and your organization share responsibility for securing LangSmith, and the split depends on your [deployment model](#deployment-models). The shared responsibility models for [Cloud](/langsmith/shared-responsibility-model), [BYOC](/langsmith/byoc-shared-responsibility), and [self-hosted](/langsmith/self-hosted-shared-responsibility) define who owns each duty.
+
+<Tip>
+For a reviewer's account of where LangSmith data lives and who can reach it, start with the LangSmith Security Overview in the [LangChain Trust Center](https://trust.langchain.com/resources).
+</Tip>
 
 ## Compliance and certifications
 
@@ -29,7 +33,7 @@ Your deployment model determines who operates each layer of LangSmith, and so wh
 
 | Model | Control plane | Data plane | Where data lives |
 |-------|---------------|------------|------------------|
-| [Cloud](/langsmith/cloud) | LangChain | LangChain | The [region](/langsmith/cloud#regions) you choose at sign-up: GCP US, EU, or APAC, AWS US, or Azure US. |
+| [Cloud](/langsmith/cloud) | LangChain | LangChain | The [region](/langsmith/cloud-regions) you choose at sign-up: GCP US, EU, or APAC, AWS US, or Azure US. |
 | [BYOC](/langsmith/byoc) | LangChain | LangChain, in your cloud account | Your cloud account, in the region you choose. |
 | [Self-hosted](/langsmith/self-hosted) | You | You | Your environment, in any region you run. |
 
@@ -37,7 +41,7 @@ Your deployment model determines who operates each layer of LangSmith, and so wh
 
 BYOC is generally available (GA) on AWS, and in beta on GCP and Azure. Self-hosted LangSmith and BYOC require an [Enterprise plan](/langsmith/pricing-plans).
 
-Cloud stores your organization's data in the region where you signed up. You cannot move an organization to another region. For the data stored outside your region, such as authentication and billing data, see [Regional storage](/langsmith/cloud#regional-storage) and the [Regions FAQ](/langsmith/regions-faq).
+Cloud stores your organization's data in the region where you signed up. You cannot move an organization to another region. For the data stored outside your region, such as authentication and billing data, see [Regional storage](/langsmith/cloud-regions#regional-storage) and the [Regions FAQ](/langsmith/regions-faq).
 
 ## Identity and access
 
@@ -78,7 +82,7 @@ API keys authenticate your applications and scripts to LangSmith. There are thre
 
 You control how long a key lasts and what it can reach:
 
-- **Expiry**: Every key can carry an expiration date. On an Enterprise plan, admins can also cap how long service keys and tracing keys stay valid under **Settings** > **Max expiry settings**. An expired key cannot be reactivated.
+- **Expiry**: Every key can carry an expiration date. On eligible Enterprise organizations, admins can [set maximum lifetimes for new keys](/langsmith/create-account-api-key#set-organization-wide-key-expiry-limits). An expired key cannot be reactivated.
 - **Revocation**: Delete any key at any time. Organization Admins and Organization Operators can deactivate, reactivate, or delete any member's PAT.
 - **Scope**: Assign a service key an [organization role](/langsmith/rbac#organization-roles) and, on an Enterprise plan, a [workspace role](/langsmith/administration-overview#workspace-roles), including a custom role, so it holds only the permissions an integration needs.
 
@@ -107,7 +111,7 @@ LangSmith Cloud encrypts data at rest with AES-256 and in transit with TLS 1.2 o
 
 Default trace retention depends on your deployment model, not your plan. You choose a base or an extended retention tier for your traces. On Cloud, base retention is 14 days and extended retention is 180 days. For BYOC and self-hosted defaults, see [Retention periods](/langsmith/usage-and-billing#retention-periods).
 
-Enterprise plans let you [set the extended retention period](/langsmith/data-purging-compliance#customize-extended-retention-policy) for each workspace, from 30 to 180 days on Cloud. Organization Admins and Operators can also [turn off extended retention](/langsmith/data-purging-compliance#disable-extended-trace-retention) for a workspace. You can delete traces and dataset examples through the API at any time. See [Data purging for compliance](/langsmith/data-purging-compliance).
+Enterprise plans let you [set the extended retention period](/langsmith/data-purging-compliance#customize-extended-retention-policy) for each workspace, from 30 to 180 days on Cloud. Organization Admins and Operators can also [turn off extended retention](/langsmith/data-purging-compliance#disable-extended-trace-retention) for the organization or an individual workspace. You can delete traces and dataset examples through the API at any time. See [Data purging for compliance](/langsmith/data-purging-compliance).
 
 Datasets persist until you delete them, even after their source traces expire.
 
@@ -139,7 +143,7 @@ These controls govern which models and tools your agents use, and keep provider 
 - **[Model configurations](/langsmith/model-configurations)**: Choose which model providers and models are available across LangSmith features, such as the Playground and evaluators. LangSmith stores provider secrets server-side.
 - **[LLM Gateway](/langsmith/llm-gateway)** (beta): Route model calls through LangSmith to apply [spend policies](/langsmith/llm-gateway-spend-policies) and [data policies](/langsmith/llm-gateway-data-policy) that redact sensitive data.
 - **[Tool Gateway](/langsmith/tool-gateway)** (beta): Store MCP server credentials in LangSmith, and set [policies](/langsmith/tool-gateway-policies) that block tool calls or require approval.
-- **[Agent Auth](/langsmith/agent-auth)** (beta): Let agents authenticate to external services on behalf of users with OAuth 2.0.
+- **[Agent Auth](/langsmith/tool-gateway-connect-accounts)** (beta): Store the OAuth tokens and API keys that agents use to call external services.
 - **[Sandboxes](/langsmith/sandboxes)**: Run agent-generated code in isolated environments.
 - **[LLM auth proxy](/langsmith/llm-auth-proxy-self-hosted)**: Run an Envoy-based proxy in your environment that authenticates every model call, so provider credentials are never exposed to end users. The LLM auth proxy requires an Enterprise plan.
 
@@ -162,7 +166,7 @@ Use this checklist when you roll out LangSmith to your organization. SSO, custom
 - **Choose workspace boundaries deliberately**: Follow the [workload isolation](/langsmith/workload-isolation) patterns, which recommend one workspace per business unit. Keep environments and customers in the same workspace rather than creating one workspace for each, which can grow to hundreds of workspaces.
 - **Hide sensitive inputs and outputs**: Remove `runs:read-inputs` and `runs:read-outputs` from roles that only need to debug performance, and grant them back per project with access policies.
 - **Use one service key per service**: Do not share keys between services, and do not use a PAT for a production service. Give each service key only the role it needs.
-- **Set key expirations and rotate keys**: Give every key an expiration date. On an Enterprise plan, also set a maximum expiry for service keys and tracing keys. Store keys in environment variables or a secrets manager, never in source code. If you suspect a key is exposed, delete it and create a new one.
+- **Set key expirations and rotate keys**: Give every key an expiration date. If your organization supports [key expiry limits](/langsmith/create-account-api-key#set-organization-wide-key-expiry-limits), set them for personal access tokens, service keys, and tracing keys. Store keys in environment variables or a secrets manager, never in source code. If you suspect a key is exposed, delete it and create a new one.
 - **Redact at the source**: Mask PII and secrets in the SDK or an OpenTelemetry collector before traces leave your environment. Do not send prohibited data, such as payment card data.
 - **Disable or review public sharing**: Turn off public sharing for the whole organization under **Settings** > **Security Policies** > **Public Sharing**, or with the `disable_public_sharing` field in the [organization API](/langsmith/manage-organization-by-api#security-settings). If you keep sharing on, audit **Settings** > **Shared URLs** regularly. Either way, redact sensitive content before you share a trace with anyone, including LangChain support.
 - **Monitor audit logs**: Forward audit logs to your SIEM, and alert on role changes, key creation, and SSO configuration changes.
@@ -170,8 +174,9 @@ Use this checklist when you roll out LangSmith to your organization. SSO, custom
 
 ## See also
 
-- [Shared responsibility model](/langsmith/shared-responsibility-model)
+- [Cloud shared responsibility model](/langsmith/shared-responsibility-model)
 - [BYOC shared responsibility model](/langsmith/byoc-shared-responsibility)
+- [Self-hosted shared responsibility model](/langsmith/self-hosted-shared-responsibility)
 - [Scalability and resilience](/langsmith/scalability-and-resilience)
 - [LangChain Trust Center](https://trust.langchain.com)
 

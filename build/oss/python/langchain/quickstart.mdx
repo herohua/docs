@@ -217,6 +217,17 @@ Set the API keys in your shell or in a `.env` file, for example:
     ```
     </CodeGroup>
   </Tab>
+  <Tab title="Vercel AI Gateway">
+    <CodeGroup>
+    ```bash Shell
+    export AI_GATEWAY_API_KEY="your-api-key"
+    ```
+
+    ```bash .env
+    AI_GATEWAY_API_KEY=your-api-key
+    ```
+    </CodeGroup>
+  </Tab>
   <Tab title="Other">
     See the full list of supported [chat model integrations](/oss/python/integrations/chat).
   </Tab>
@@ -233,7 +244,12 @@ To load a `.env` file, use [`python-dotenv`](https://pypi.org/project/python-dot
 
 ## Build a basic agent
 
-Start by creating a simple agent that can answer questions and call tools. The agent in this example uses the chosen language model, a basic weather function as a tool, and a simple prompt to guide its behavior:
+Start by creating a simple agent that can answer questions and call tools. The agent in this example uses the chosen language model, a basic weather function as a tool, and a simple prompt to guide its behavior.
+
+Create `agent.py` in your project directory (or `src/agent.py` if you plan to use [Studio](/oss/python/langchain/studio)).
+
+
+
 
 <CodeGroup>
     ```python OpenAI
@@ -422,6 +438,31 @@ Start by creating a simple agent that can answer questions and call tools. The a
     )
     print(result["messages"][-1].content_blocks)
     ```
+    ```python Vercel AI Gateway
+    import os
+    from langchain.agents import create_agent
+    from langchain.chat_models import init_chat_model
+
+    def get_weather(city: str) -> str:
+        """Get weather for a given city."""
+        return f"It's always sunny in {city}!"
+
+    model = init_chat_model(
+        "openai:anthropic/claude-sonnet-4-6",
+        base_url="https://ai-gateway.vercel.sh/v1",
+        api_key=os.environ["AI_GATEWAY_API_KEY"],
+    )
+    agent = create_agent(
+        model=model,
+        tools=[get_weather],
+        system_prompt="You are a helpful assistant",
+    )
+
+    result = agent.invoke(
+        {"messages": [{"role": "user", "content": "What's the weather in San Francisco?"}]}
+    )
+    print(result["messages"][-1].content_blocks)
+    ```
 </CodeGroup>
 
 
@@ -448,11 +489,16 @@ Along the way you will explore the following concepts:
 1. **Deep Agents** for built-in features
 1. **Testing** your agent
 
+Put the snippets in this section into `src/research_agent.py` (or a single `research_agent.py` at the project root).
+
+
+
+
 <Steps>
     <Step title="Define the system prompt">
         The system prompt defines your agent’s role and behavior. Keep it specific and actionable:
 
-        ```python wrap
+        ```python title="src/research_agent.py" wrap
         SYSTEM_PROMPT = """You are a literary data assistant.
 
         ## Capabilities
@@ -471,7 +517,7 @@ Along the way you will explore the following concepts:
 
         This example uses a tool to load a document from a given URL:
 
-        ```python
+        ```python title="src/research_agent.py"
         import urllib.error
         import urllib.request
 
@@ -505,7 +551,7 @@ Along the way you will explore the following concepts:
 
     </Step>
     <Step title="Configure your model">
-        Set up your [language model](/oss/python/langchain/models) with the right parameters for your use case. For example:
+        Choose one of the following [language model](/oss/python/langchain/models) configurations for the full script:
 
         <CodeGroup>
             ```python OpenAI
@@ -615,6 +661,19 @@ Along the way you will explore the following concepts:
                 max_tokens=25000,
             )
             ```
+            ```python Vercel AI Gateway
+            import os
+            from langchain.chat_models import init_chat_model
+
+            model = init_chat_model(
+                "openai:anthropic/claude-sonnet-4-6",
+                base_url="https://ai-gateway.vercel.sh/v1",
+                api_key=os.environ["AI_GATEWAY_API_KEY"],
+                temperature=0.5,
+                timeout=300,
+                max_tokens=25000,
+            )
+            ```
         </CodeGroup>
 
 
@@ -627,7 +686,7 @@ Along the way you will explore the following concepts:
         Add [memory](/oss/python/langchain/short-term-memory) to your agent to maintain state across interactions. This allows
         the agent to remember previous conversations and context.
 
-        ```python
+        ```python title="src/research_agent.py"
         from langgraph.checkpoint.memory import InMemorySaver
 
         checkpointer = InMemorySaver()
@@ -673,7 +732,7 @@ Along the way you will explore the following concepts:
 
         Let's try both:
 
-        ```python wrap
+        ```python title="src/research_agent.py" wrap
         from langchain.agents import create_agent
         from deepagents import create_deep_agent
 
@@ -723,7 +782,7 @@ Along the way you will explore the following concepts:
 
 
 
-        The following expander has everything together in a runnable script:
+        If you prefer a single paste instead of assembling the steps, use the complete script below:
 
         <Expandable title="Full example code">
 
@@ -917,6 +976,7 @@ Continue with:
 
 - **LangChain agents**: [Add and manage memory](/oss/python/langgraph/add-memory#manage-short-term-memory), [deploy to production](/oss/python/langgraph/deploy)
 - **Deep Agents**: [Customization options](/oss/python/deepagents/customization), [persistent memory](/oss/python/deepagents/memory), [deploy to production](/oss/python/langgraph/deploy)
+- **Studio layout**: [LangSmith Studio](/oss/python/langchain/studio) for the `src/agent` + `langgraph.json` layout
 
 ---
 
